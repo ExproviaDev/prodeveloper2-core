@@ -2,71 +2,90 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
 import { useEffect, useRef, useState } from "react";
 import branding from "../data/branding.json";
 import { NavigationIcon } from "./navigation-icons";
 import Image from "next/image";
 
-const navigation = [
-  ["Home", "/"],
-  ["About Us", "/about-us/"],
-  ["Services", "/services/"],
-  ["Project Showcase", "/project-showcase/"],
-  ["Demo Showcase", "/demo-showcase/"],
-  ["Blog", "/blog/"],
-  ["FAQ", "/faq/"],
+type MenuGroup = { title: string; items: string[]; icon?: string };
+
+const servicesMenu: MenuGroup[] = [
+  { title: "AI Agents & Automation", icon: "AI", items: ["AI Chatbots", "Custom AI Agents", "AI Voice Agents", "Workflow Automation", "Customer Support Automation"] },
+  { title: "AI Web & Product", icon: "WEB", items: ["AI-Powered Websites", "WordPress & WooCommerce", "Shopify Development", "Custom Web Apps", "SaaS & MVP"] },
+  { title: "AI Commerce", icon: "SHOP", items: ["Shopping Assistant", "Agentic Commerce", "Smart Product Search", "Upsell & Cross-sell", "Store Ops Automation"] },
+  { title: "AI Integration & Data", icon: "DATA", items: ["LLM API Integration", "MCP Servers & Tools", "CRM & ERP Automation", "Document Processing (OCR)", "Analytics & BI"] },
+  { title: "AI Growth & Search", icon: "GROW", items: ["SEO, AEO & GEO", "CRO & Content", "Lead Scoring", "Sentiment Analysis", "Retention Systems"] },
+  { title: "AI Strategy & Ops", icon: "OPS", items: ["AI Strategy & Discovery", "Security & Guardrails", "LLMOps & Monitoring", "Cloud for AI", "Managed AI Support"] },
 ];
 
-function NavigationList({
-  pathname,
-  mobile = false,
-  onNavigate,
-}: {
-  pathname: string;
-  mobile?: boolean;
-  onNavigate?: () => void;
-}) {
-  const active = (href: string) =>
-    pathname.replace(/\/$/, "") === href.replace(/\/$/, "");
+const solutionsMenu: MenuGroup[] = [
+  { title: "By industry", icon: "IND", items: ["E-commerce & Retail", "Real Estate & Hospitality", "Education & EdTech", "Professional Services", "Home & Field Services", "Finance & Fintech", "SaaS & Startups"] },
+  { title: "By business goal", icon: "GOAL", items: ["Generate & qualify more leads", "Automate customer support", "Cut manual work & admin", "Grow online sales", "Launch an AI product or MVP", "Modernize legacy systems"] },
+  { title: "Popular", icon: "★", items: ["AI lead qualification", "24/7 support agent", "Invoice & document AI", "AI for WooCommerce", "AI search visibility"] },
+];
 
-  return navigation.map(([label, href]) => (
-    <li key={href} className={active(href) ? "current-menu-item" : ""}>
-      <Link
-        href={href}
-        onClick={mobile ? onNavigate : undefined}
-        aria-current={active(href) ? "page" : undefined}
-      >
-        {label}
-      </Link>
-    </li>
+const simpleLinks = [
+  ["Work", "/project-showcase/"],
+  ["Case Study", "/project-showcase/"],
+  ["Insights", "/blog/"],
+  ["Company", "/about-us/"],
+] as const;
+
+function MenuGroupList({ groups, href, onNavigate }: { groups: MenuGroup[]; href: string; onNavigate?: () => void }) {
+  return groups.map((group) => (
+    <section key={group.title} className="pd-mega-group" aria-label={group.title}>
+      <div className="pd-mega-heading">
+        <span className="pd-mega-icon" aria-hidden="true">{group.icon ?? "AI"}</span>
+        <h3>{group.title}</h3>
+      </div>
+      <ul>
+        {group.items.map((item) => (
+          <li key={item}>
+            <Link href={href} onClick={onNavigate}>{item}</Link>
+          </li>
+        ))}
+      </ul>
+      <Link className="pd-mega-view-all" href={href} onClick={onNavigate}>View all <span aria-hidden="true">→</span></Link>
+    </section>
   ));
 }
 
-function ActiveNavigation({
-  mobile = false,
-  onNavigate,
-}: {
-  mobile?: boolean;
-  onNavigate?: () => void;
-}) {
-  const pathname = usePathname();
+function MegaPromo({ kind, onNavigate }: { kind: "services" | "solutions"; onNavigate?: () => void }) {
   return (
-    <NavigationList
-      pathname={pathname}
-      mobile={mobile}
-      onNavigate={onNavigate}
-    />
+    <>
+      <Link href={kind === "services" ? "/services/" : "/project-showcase/"} onClick={onNavigate} className="pd-mega-promo">
+        <span className="pd-mega-promo-badge">{kind === "services" ? "Start small" : "Built for your goals"}</span>
+        <span className="pd-mega-promo-title">{kind === "services" ? "AI Discovery Sprint" : "AI solutions for growth"}</span>
+        <span className="pd-mega-promo-copy">{kind === "services" ? "Use-case map, prototype and scoped roadmap in 10 days." : "Find a practical way to improve service, sales and operations."}</span>
+        <span className="pd-mega-promo-link">Learn more <span aria-hidden="true">→</span></span>
+      </Link>
+      <div className="pd-mega-footer">
+        <span>{kind === "services" ? "Not sure which service fits? Our AI agent can point you in the right direction." : "Need help choosing a path? Let’s find the right solution for your business."}</span>
+        <Link href="/services/" onClick={onNavigate}>Talk to our AI <span aria-hidden="true">→</span></Link>
+      </div>
+    </>
   );
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [headerState, setHeaderState] = useState("is-top");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<"services" | "solutions" | null>(null);
+  const [expandedMobileMenu, setExpandedMobileMenu] = useState<"services" | "solutions" | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const dock = useRef<HTMLElement>(null);
+  const closeMenuTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const close = () => setMenuOpen(false);
+  const keepMegaMenuOpen = () => {
+    if (closeMenuTimer.current) clearTimeout(closeMenuTimer.current);
+    closeMenuTimer.current = null;
+  };
+  const scheduleMegaMenuClose = () => {
+    if (closeMenuTimer.current) clearTimeout(closeMenuTimer.current);
+    closeMenuTimer.current = setTimeout(() => setActiveMenu(null), 280);
+  };
 
   useEffect(() => {
     const update = () =>
@@ -93,6 +112,7 @@ export function SiteHeader() {
       window.removeEventListener("resize", update);
       viewport?.removeEventListener("resize", positionDock);
       viewport?.removeEventListener("scroll", positionDock);
+      if (closeMenuTimer.current) clearTimeout(closeMenuTimer.current);
     };
   }, []);
 
@@ -135,12 +155,17 @@ export function SiteHeader() {
     <>
       <a
         href="#main"
-        className="sr-only text-2xl focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100002 focus:bg-white focus:p-4 focus:text-brand-dark"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100002 focus:bg-white focus:p-4 focus:text-brand-dark"
       >
         Skip to content
       </a>
       <div className="pd_wrapper">
-        <header id="pd_header" className={`pd_header ${headerState}`}>
+        <header
+          id="pd_header"
+          className={`pd_header ${headerState}`}
+          onMouseEnter={keepMegaMenuOpen}
+          onMouseLeave={scheduleMegaMenuClose}
+        >
           <div className="pd_container">
             <div className="pd_logo">
               <Link href="/" aria-label="Prodeveloper2 home">
@@ -152,16 +177,62 @@ export function SiteHeader() {
                 />
               </Link>
             </div>
-            <nav className="pd_nav_desktop" aria-label="Main navigation">
-              <ul id="menu-menu-1" className="navigation">
-                <Suspense fallback={<NavigationList pathname="" />}>
-                  <ActiveNavigation />
-                </Suspense>
+            <nav
+              className="pd_nav_desktop"
+              aria-label="Main navigation"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setActiveMenu(null);
+              }}
+            >
+              <ul id="menu-menu-1" className="pd_primary_nav">
+                {([
+                  ["services", "Services", servicesMenu],
+                  ["solutions", "Solutions", solutionsMenu],
+                ] as const).map(([key, label]) => (
+                  <li key={key} className={activeMenu === key ? "is-open" : ""} onMouseEnter={() => { keepMegaMenuOpen(); setActiveMenu(key); }}>
+                    <button
+                      type="button"
+                      className="pd-nav-trigger"
+                      aria-expanded={activeMenu === key}
+                      aria-controls={`${key}-mega-menu`}
+                      onClick={() => setActiveMenu(activeMenu === key ? null : key)}
+                      onFocus={() => setActiveMenu(key)}
+                    >
+                      {label}<span aria-hidden="true" className="pd-nav-chevron">⌄</span>
+                    </button>
+                  </li>
+                ))}
+                {simpleLinks.map(([label, href]) => (
+                  <li key={href + label}>
+                    <Link href={href} aria-current={pathname.replace(/\/$/, "") === href.replace(/\/$/, "") ? "page" : undefined}>{label}</Link>
+                  </li>
+                ))}
               </ul>
+              {activeMenu && (
+                <div
+                  id={`${activeMenu}-mega-menu`}
+                  className={`pd-mega-menu pd-mega-menu-${activeMenu}`}
+                  onMouseEnter={keepMegaMenuOpen}
+                  onMouseLeave={scheduleMegaMenuClose}
+                >
+                  <div className="pd-mega-content">
+                    <div className="pd-mega-groups">
+                    <MenuGroupList
+                      groups={activeMenu === "services" ? servicesMenu : solutionsMenu}
+                      href={activeMenu === "services" ? "/services/" : "/project-showcase/"}
+                    />
+                    </div>
+                    <MegaPromo kind={activeMenu} />
+                  </div>
+                </div>
+              )}
             </nav>
             <div className="pd_right">
-              <Link href="/client-feedback/" className="pd_btn_cta">
-                Client Feedback
+              <Link href="/services/" className="pd_btn_cta pd_btn_ai">
+                Talk to our AI
+              </Link>
+              <Link href="/about-us/" className="pd_btn_cta pd_btn_book">
+                Book a call
               </Link>
               <button
                 ref={trigger}
@@ -213,49 +284,45 @@ export function SiteHeader() {
               </button>
             </div>
             <nav className="pd_side_nav" aria-label="Mobile navigation">
-              <ul className="pd_side_links navigation">
-                <Suspense
-                  fallback={
-                    <NavigationList
-                      pathname=""
-                      mobile
-                      onNavigate={close}
-                    />
-                  }
-                >
-                  <ActiveNavigation mobile onNavigate={close} />
-                </Suspense>
+              <ul className="pd-mobile-menu-list">
+                {([
+                  ["services", "Services", servicesMenu, "/services/"],
+                  ["solutions", "Solutions", solutionsMenu, "/project-showcase/"],
+                ] as const).map(([key, label, groups, href]) => (
+                  <li key={key}>
+                    <button
+                      type="button"
+                      className="pd-mobile-menu-trigger"
+                      aria-expanded={expandedMobileMenu === key}
+                      aria-controls={`mobile-${key}-groups`}
+                      onClick={() => setExpandedMobileMenu(expandedMobileMenu === key ? null : key)}
+                    >
+                      {label}<span aria-hidden="true" className="pd-nav-chevron">{expandedMobileMenu === key ? "⌃" : "⌄"}</span>
+                    </button>
+                    {expandedMobileMenu === key && (
+                      <div id={`mobile-${key}-groups`} className="pd-mobile-menu-groups">
+                        <MenuGroupList groups={groups} href={href} onNavigate={close} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+                {simpleLinks.map(([label, href]) => (
+                  <li key={href + label}>
+                    <Link href={href} onClick={close} aria-current={pathname.replace(/\/$/, "") === href.replace(/\/$/, "") ? "page" : undefined}>{label}</Link>
+                  </li>
+                ))}
               </ul>
             </nav>
-            <div className="mt-8">
+            <div className="pd-mobile-ctas">
               <Link
-                href="/client-feedback/"
+                href="/services/"
                 onClick={close}
-                className="group flex items-center justify-between bg-white md:bg-brand-green text-brand-dark px-6 py-5 rounded-2xl transition-all duration-300 shadow-lg shadow-brand-green/20 hover:bg-brand-green md:hover:bg-white hover:text-white md:hover:text-brand-dark hover:-translate-y-1 active:scale-95"
+                className="pd-mobile-cta pd-mobile-cta-secondary"
               >
-                <div className="flex flex-col items-start">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70 leading-none mb-1">
-                    Success Stories
-                  </span>
-                  <span className="text-[13px] font-black uppercase tracking-widest leading-none">
-                    Client Feedback
-                  </span>
-                </div>
-                <div className="w-10 h-10 rounded-xl bg-brand-dark/10 flex items-center justify-center group-hover:bg-brand-dark group-hover:text-white md:group-hover:text-brand-green transition-colors duration-300">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </div>
+                Talk to our AI
+              </Link>
+              <Link href="/about-us/" onClick={close} className="pd-mobile-cta pd-mobile-cta-primary">
+                Book a call
               </Link>
             </div>
           </div>
