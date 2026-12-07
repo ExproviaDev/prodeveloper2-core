@@ -50,6 +50,21 @@ function MenuGroupList({ groups, href, onNavigate }: { groups: MenuGroup[]; href
   ));
 }
 
+function ChevronIcon({ expanded = false }: { expanded?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={`pd-nav-chevron${expanded ? " is-expanded" : ""}`}
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function MegaPromo({ kind, onNavigate }: { kind: "services" | "solutions"; onNavigate?: () => void }) {
   return (
     <>
@@ -168,7 +183,7 @@ export function SiteHeader() {
         >
           <div className="pd_container">
             <div className="pd_logo">
-              <Link href="/" aria-label="Prodeveloper2 home">
+              <Link href="/" aria-label="Prodeveloper2 home" onMouseEnter={() => setActiveMenu(null)}>
                 <Image
                   src={branding.logo}
                   width="1087"
@@ -198,12 +213,12 @@ export function SiteHeader() {
                       onClick={() => setActiveMenu(activeMenu === key ? null : key)}
                       onFocus={() => setActiveMenu(key)}
                     >
-                      {label}<span aria-hidden="true" className="pd-nav-chevron">⌄</span>
+                      {label}<ChevronIcon expanded={activeMenu === key} />
                     </button>
                   </li>
                 ))}
                 {simpleLinks.map(([label, href]) => (
-                  <li key={href + label}>
+                  <li key={href + label} onMouseEnter={() => { keepMegaMenuOpen(); setActiveMenu(null); }}>
                     <Link href={href} aria-current={pathname.replace(/\/$/, "") === href.replace(/\/$/, "") ? "page" : undefined}>{label}</Link>
                   </li>
                 ))}
@@ -227,7 +242,7 @@ export function SiteHeader() {
                 </div>
               )}
             </nav>
-            <div className="pd_right">
+            <div className="pd_right" onMouseEnter={() => setActiveMenu(null)}>
               <Link href="/services/" className="pd_btn_cta pd_btn_ai">
                 Talk to our AI
               </Link>
@@ -297,7 +312,7 @@ export function SiteHeader() {
                       aria-controls={`mobile-${key}-groups`}
                       onClick={() => setExpandedMobileMenu(expandedMobileMenu === key ? null : key)}
                     >
-                      {label}<span aria-hidden="true" className="pd-nav-chevron">{expandedMobileMenu === key ? "⌃" : "⌄"}</span>
+                      {label}<ChevronIcon expanded={expandedMobileMenu === key} />
                     </button>
                     {expandedMobileMenu === key && (
                       <div id={`mobile-${key}-groups`} className="pd-mobile-menu-groups">

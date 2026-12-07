@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BrowserCachedBlogArticle from "@/components/blog/BrowserCachedBlogArticle";
-import { getBlogArticle } from "@/services/blog";
+import { getBlogArticle, getBlogCategories, getBlogPage } from "@/services/blog";
 import { blogPostHref } from "@/lib/blog";
 
 type ArticleProps = { params: Promise<{ slug: string }> };
@@ -21,5 +21,18 @@ export async function generateMetadata({ params }: ArticleProps): Promise<Metada
 
 export default async function BlogArticlePage({ params }: ArticleProps) {
   const { slug } = await params;
-  return <BrowserCachedBlogArticle slug={slug} />;
+  const [post, blog, categories] = await Promise.all([
+    getBlogArticle(slug),
+    getBlogPage(),
+    getBlogCategories(),
+  ]);
+  if (!post) notFound();
+  return (
+    <BrowserCachedBlogArticle
+      key={slug}
+      post={post}
+      recentPosts={blog.posts.slice(0, 5)}
+      categories={categories}
+    />
+  );
 }

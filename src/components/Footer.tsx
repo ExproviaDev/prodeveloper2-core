@@ -1,347 +1,161 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
-export default function SiteFooter() {
+import { cacheLife } from "next/cache";
+
+async function getCurrentYear() {
+  "use cache";
+  cacheLife("max");
+  return new Date().getFullYear();
+}
+
+const footerColumns = [
+  {
+    title: "Our Services",
+    links: [
+      { label: "WordPress Website Development", href: "/services/wordpress-website-development/" },
+      { label: "Shopify Website Development", href: "/services/shopify-website-development/" },
+      { label: "Webflow Website Development", href: "/services/webflow-website-development/" },
+      { label: "Wix Website Development", href: "/services/wix-website-development/" },
+      { label: "Full Stack Web Application Development (Next.js)", href: "/services/full-stack-web-application-development-next-js/" },
+    ],
+  },
+  {
+    title: "Project Showcase",
+    links: [
+      { label: "Ecommerce", href: "/project-showcase/?filters=industry-type:ecommerce" },
+      { label: "Agency & Business", href: "/project-showcase/?filters=industry-type:agency" },
+      { label: "Real Estate", href: "/project-showcase/?filters=industry-type:real-state" },
+      { label: "Hotel & Restaurant", href: "/project-showcase/?filters=industry-type:hotel-%26-restaurant" },
+      { label: "Speed Optimization", href: "/project-showcase/?filters=functionality:speed-optimization" },
+    ],
+  },
+  {
+    title: "Demo Showcase",
+    links: [
+      { label: "Ecommerce", href: "/demo-showcase/?filters=industry-type:ecommerce" },
+      { label: "Business", href: "/demo-showcase/?filters=industry-type:business,agency" },
+      { label: "Real Estate", href: "/demo-showcase/?filters=industry-type:real-state" },
+      { label: "Rental", href: "/demo-showcase/?filters=industry-type:rental" },
+      { label: "Speed Optimization", href: "/demo-showcase/?filters=functionality:speed-optimization" },
+    ],
+  },
+];
+
+export default async function SiteFooter() {
+  const currentYear = await getCurrentYear();
+
   return (
-    <footer className="relative overflow-hidden bg-white">
-      <div
-        className="absolute bottom-0 left-0 w-full h-[80%] lg:h-[75%] z-0"
-        style={
-          { backgroundColor: "rgb(var(--rgb-brand-dark))" } as CSSProperties
-        }
-      >
+    <footer className="relative isolate overflow-hidden bg-brand-dark text-white">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -left-40 top-0 h-[32rem] w-[32rem] rounded-full bg-brand-green/15 blur-[130px]" />
+        <div className="absolute -bottom-40 right-0 h-[36rem] w-[36rem] rounded-full bg-black/30 blur-[130px]" />
         <div
-          className="absolute inset-0 opacity-[0.05] pointer-events-none"
+          className="absolute inset-0 opacity-[0.04]"
           style={
             {
               backgroundImage:
-                "linear-gradient(rgb(var(--rgb-white) / 0.2) 1px, transparent 1px), \n                   linear-gradient(90deg, rgb(var(--rgb-white) / 0.2) 1px, transparent 1px)",
-              backgroundSize: "50px 50px",
+                "linear-gradient(rgb(var(--rgb-white) / 0.4) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--rgb-white) / 0.4) 1px, transparent 1px)",
+              backgroundSize: "56px 56px",
             } as CSSProperties
           }
-        ></div>
-
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={
-            {
-              background: "url('/assets/home/dark-matter-8a208fb9.png')",
-            } as CSSProperties
-          }
-        ></div>
-
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-24 -left-24 w-96 h-96 bg-brand-green/15 rounded-full blur-[100px]"></div>
-
-          <div className="absolute bottom-0 right-0 w-125 h-125 bg-black/30 rounded-full blur-[120px]"></div>
-        </div>
+        />
       </div>
 
-      <div
-        className="absolute inset-x-0 top-0 h-100 opacity-[0.03] z-0 pointer-events-none"
-        style={
-          {
-            backgroundImage:
-              "linear-gradient(rgb(var(--rgb-brand-dark)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--rgb-brand-dark)) 1px, transparent 1px)",
-            backgroundSize: "50px 50px",
-          } as CSSProperties
-        }
-      ></div>
-
-      <div className="max-w-7xl mx-auto relative z-10 px-6">
-        <div className="pb-16">
-          <div className="relative bg-white border border-slate-100 p-10 lg:p-24 rounded-[3rem] lg:rounded-[5rem] shadow-[0_50px_100px_-20px_rgb(var(--rgb-brand-dark)/0.15)] transition-all duration-700">
-            <div className="flex flex-col items-center text-center">
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-brand-green/10 rounded-full mb-10 border border-brand-green/20">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-green opacity-75"></span>
-
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-green"></span>
-                </span>
-
-                <span className="text-brand-dark font-black text-[10px] uppercase tracking-[0.4em]">
-                  {"Project Inquiries"}
-                </span>
-              </div>
-
-              <h2 className="text-6xl md:text-[8rem] font-black text-slate-900 tracking-tighter leading-[0.8] mb-12">
-                {" Let's Build "}
-                <br />
-
-                <span
-                  className="text-transparent"
-                  style={
-                    {
-                      WebkitTextStroke: "1.5px rgb(var(--rgb-brand-green))",
-                      fontFamily: "var(--font-outline)",
-                    } as CSSProperties
-                  }
-                >
-                  {"Excellence."}
-                </span>
+      <div className="mx-auto max-w-[1400px] px-5 pb-10 pt-16 sm:px-8 lg:px-10 lg:pt-24">
+        <section className="relative mb-16 overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-br from-brand-green/20 via-brand-dark to-brand-green/10 p-7 shadow-2xl shadow-black/15 sm:p-10 lg:mb-24 lg:rounded-[2.5rem] lg:px-14 lg:py-12">
+          <div className="pointer-events-none absolute -right-12 -top-28 h-72 w-72 rounded-full bg-brand-green/20 blur-[90px]" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none whitespace-nowrap text-center text-[clamp(2.25rem,12vw,11rem)] font-black uppercase leading-none tracking-[-0.075em] text-white/[0.045]">
+            Pro Developer
+          </span>
+          <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+            <div className="max-w-2xl">
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-green/30 bg-brand-green/10 px-4 py-2 text-xs font-bold text-white">
+                <span className="h-2 w-2 rounded-full bg-brand-green shadow-[0_0_12px_var(--brand-green)]" />
+                Project Inquiries
+              </span>
+              <h2 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Let&apos;s Build <span className="text-brand-green">Excellence.</span>
               </h2>
-
-              <p className="text-slate-500 max-w-xl text-lg md:text-xl font-medium leading-relaxed mb-16">
-                {
-                  " Ready to scale your digital presence? Choose your preferred way to start our professional partnership. "
-                }
+              <p className="mt-4 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
+                Ready to scale your digital presence? Choose your preferred way to start our professional partnership.
               </p>
+            </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-                <Link
-                  href="/project-showcase/"
-                  className="group relative bg-brand-dark text-white px-12 py-6 rounded-2xl font-black text-xs uppercase tracking-[0.2em] overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_rgb(var(--rgb-brand-dark)/0.3)]"
-                >
-                  <span className="relative z-10">{"Project Showcase"}</span>
-
-                  <div className="absolute inset-0 bg-brand-green -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
-                </Link>
-
-                <Link
-                  href="/client-feedback"
-                  className="group px-12 py-6 rounded-2xl border-2 border-slate-200 font-black text-xs uppercase tracking-[0.2em] text-slate-900 hover:border-brand-green hover:text-brand-green transition-all duration-500"
-                >
-                  {" Client Feedback "}
-                </Link>
-              </div>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:justify-end">
+              <Link
+                href="/project-showcase/"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand-green px-7 py-4 text-sm font-bold text-brand-dark shadow-lg shadow-brand-green/20 transition hover:-translate-y-0.5 hover:brightness-110"
+              >
+                Project Showcase
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </Link>
+              <Link
+                href="/client-feedback"
+                className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/20 bg-white/5 px-7 py-4 text-sm font-bold text-white transition hover:border-brand-green/60 hover:bg-white/10"
+              >
+                Client Feedback
+              </Link>
             </div>
           </div>
+        </section>
+
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-0">
+          <div className="pb-2 lg:pr-12">
+            <Link href="/" className="inline-block transition-transform hover:scale-[1.03]">
+              <Image
+                width={1087}
+                height={356}
+                src="/assets/home/ProDeveloper-Photoroom-Photoroom-c922420e.png"
+                alt="Pro Developer"
+                className="footer-white-logo h-10 w-auto object-contain"
+                loading="lazy"
+              />
+            </Link>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/70">
+              A full-stack developer crafting fast, secure, and scalable digital experiences for modern businesses.
+            </p>
+          </div>
+
+          {footerColumns.map((column) => (
+            <nav
+              key={column.title}
+              aria-label={column.title}
+              className="border-t border-white/10 pt-6 sm:border-t-0 sm:pt-0 lg:border-l lg:border-white/10 lg:px-7"
+            >
+              <h3 className="mb-6 flex items-center gap-2.5 text-xs font-black uppercase tracking-[0.16em] text-white">
+                <span className="h-2 w-2 rounded-full bg-brand-green shadow-[0_0_10px_var(--brand-green)]" />
+                {column.title}
+              </h3>
+              <ul className="space-y-4">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-white/65 transition-colors hover:text-brand-green"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        <div className="pt-12 pb-24 lg:pb-16 text-white">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-20">
-            <div className="space-y-6 text-left lg:text-left">
-              <Link
-                href="/"
-                className="inline-block transform transition hover:scale-105"
-              >
-                <Image
-                  width="1087"
-                  height="356"
-                  src="/assets/home/ProDeveloper-Photoroom-Photoroom-c922420e.png"
-                  alt=""
-                  className="h-10 w-auto object-contain footer-white-logo"
-                  loading="lazy"
-                />
-              </Link>
-
-              <p className="text-white/70 leading-relaxed text-sm">
-                {
-                  " A full-stack developer crafting fast, secure, and scalable digital experiences for modern businesses "
-                }
-              </p>
-            </div>
-
-            <div className="text-center lg:text-left">
-              <h3 className="text-xl font-bold mb-8 flex items-center justify-center lg:justify-start">
-                <span className="w-8 h-1 bg-brand-green mr-3 rounded-full"></span>
-                {"Our Services "}
-              </h3>
-
-              <div className="space-y-4 text-white/60">
-                <ul id="menu-footer-our-services" className="space-y-4">
-                  <li>
-                    <Link
-                      href="/services/wordpress-website-development/"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"WordPress Website Development"}</span>
-                    </Link>
-                  </li>
-
-                  <li>
-                    <Link
-                      href="/services/shopify-website-development/"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Shopify Website Development"}</span>
-                    </Link>
-                  </li>
-
-                  <li>
-                    <Link
-                      href="/services/webflow-website-development/"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Webflow Website Development"}</span>
-                    </Link>
-                  </li>
-
-                  <li>
-                    <Link
-                      href="/services/wix-website-development/"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Wix Website Development"}</span>
-                    </Link>
-                  </li>
-
-                  <li>
-                    <Link
-                      href="/services/full-stack-web-application-development-next-js/"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>
-                        {"Full Stack Web Application Development (Next.js)"}
-                      </span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="text-center lg:text-left">
-              <h3 className="text-xl font-bold mb-8 flex items-center justify-center lg:justify-start">
-                <span className="w-8 h-1 bg-brand-green mr-3 rounded-full"></span>
-                {"Project Showcase "}
-              </h3>
-
-              <div className="space-y-4 text-white/60">
-                <ul id="menu-footer-project-showcase" className="space-y-4">
-                  <li>
-                    <a
-                      href="/project-showcase/?filters=industry-type:ecommerce"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Ecommerce"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/project-showcase/?filters=industry-type:agency"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Agency & Business"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/project-showcase/?filters=industry-type:real-state"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Real Estate"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/project-showcase/?filters=industry-type:hotel-%26-restaurant"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Hotel & Restaurant"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/project-showcase/?filters=functionality:speed-optimization"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Speed Optimization"}</span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="text-center lg:text-left">
-              <h3 className="text-xl font-bold mb-8 flex items-center justify-center lg:justify-start">
-                <span className="w-8 h-1 bg-brand-green mr-3 rounded-full"></span>
-                {"Demo Showcase "}
-              </h3>
-
-              <div className="space-y-4 text-white/60">
-                <ul id="menu-footer-demo-showcase" className="space-y-4">
-                  <li>
-                    <a
-                      href="/demo-showcase/?filters=industry-type:ecommerce"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Ecommerce"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/demo-showcase/?filters=industry-type:business,agency"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Business"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/demo-showcase/?filters=industry-type:real-state"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Real Estate"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/demo-showcase/?filters=industry-type:rental"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Rental"}</span>
-                    </a>
-                  </li>
-
-                  <li>
-                    <a
-                      href="/demo-showcase/?filters=functionality:speed-optimization"
-                      className="text-gray-100 hover:text-white hover:pl-2 transition-all duration-300 flex items-center"
-                    >
-                      <i className="fas fa-chevron-right text-[12px] mr-3 opacity-70"></i>
-                      <span>{"Speed Optimization"}</span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-8 border-t border-white/5">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-              <p className="text-white/30 text-[10px] font-black uppercase tracking-[0.3em] text-center md:text-left">
-                {
-                  " © 2026 Nizam Uddin • Crafted with Passion • All Rights Reserved "
-                }
-              </p>
-
-              <div className="flex gap-6 text-white/30 text-[10px] uppercase tracking-[0.3em]">
-                <Link
-                  href="/privacy-policy"
-                  className="hover:text-brand-green transition-colors"
-                >
-                  {" Privacy Policy "}
-                </Link>
-
-                <Link
-                  href="/terms-and-conditions"
-                  className="hover:text-brand-green transition-colors"
-                >
-                  {" Terms & Conditions "}
-                </Link>
-              </div>
-            </div>
+        <div className="mt-10 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-6 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-white/45">
+            © {currentYear} Nizam Uddin · Crafted with Passion · All Rights Reserved
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs text-white/55">
+            <Link href="/privacy-policy" className="transition hover:text-brand-green">Privacy Policy</Link>
+            <Link href="/terms-and-conditions" className="transition hover:text-brand-green">Terms &amp; Conditions</Link>
+            <a
+              href="#top"
+              className="inline-flex items-center gap-2 transition hover:text-brand-green"
+            >
+              Back to top <span aria-hidden="true">↑</span>
+            </a>
           </div>
         </div>
       </div>

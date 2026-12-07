@@ -11,8 +11,9 @@ export default function Home() {
     <>
       <Hero />
       <BrowserCachedHomeData />
-      <TechnologySection />
       <StatsSection />
+      <TechnologySection />
+      
     </>
   );
 }

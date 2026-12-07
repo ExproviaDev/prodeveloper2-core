@@ -3,6 +3,7 @@ import ServicesSection from "@/components/ServicesSection";
 import type { Metadata } from "next";
 import BrowserCachedHomeData from "@/components/home/BrowserCachedHomeData";
 import IndustriesWeServe from "@/components/services/IndustriesWeServe";
+import { getAllServiceCards } from "@/services/services";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services/" },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getAllServiceCards();
   return (
     <>
       <PageHero
@@ -32,8 +34,9 @@ export default function ServicesPage() {
         ]}
       />
       <ServicesSection
-        initialServices={[]}
+        initialServices={services}
         source="all"
+        useCachedData={false}
         initialCount={12}
       />
       <IndustriesWeServe />

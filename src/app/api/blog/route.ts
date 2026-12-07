@@ -1,5 +1,4 @@
 import { getBlogArticle, getBlogCategories, getBlogPage } from "@/services/blog";
-import { WordPressError } from "@/lib/wordpress";
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -14,18 +13,12 @@ export async function GET(request: Request) {
     (resource === "article" && (!slug || slug.length > 200 || /[/?#]/.test(slug)))) {
     return Response.json({ error: "Invalid blog query" }, { status: 400, headers });
   }
-  try {
-    const data = resource === "article"
-      ? { article: await getBlogArticle(slug) }
-      : resource === "sidebar"
-        ? await Promise.all([getBlogPage(), getBlogCategories()]).then(([posts, categories]) => ({ posts, categories }))
-        : resource === "categories"
-          ? { categories: await getBlogCategories() }
-          : await getBlogPage(Number(page), search, category);
-    return Response.json(data, { headers });
-  } catch (error) {
-    return Response.json({ error: "Articles are temporarily unavailable. Please try again." }, {
-      status: error instanceof WordPressError && error.status === 400 ? 400 : 503, headers,
-    });
-  }
+  const data = resource === "article"
+    ? { article: await getBlogArticle(slug) }
+    : resource === "sidebar"
+      ? await Promise.all([getBlogPage(), getBlogCategories()]).then(([posts, categories]) => ({ posts, categories }))
+      : resource === "categories"
+        ? { categories: await getBlogCategories() }
+        : await getBlogPage(Number(page), search, category);
+  return Response.json(data, { headers });
 }

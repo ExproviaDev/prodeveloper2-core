@@ -1,5 +1,6 @@
 import BlogIndex from "@/components/blog/BlogIndex";
-import { normalizeBlogQuery, type BlogPage, type BlogSearchParams } from "@/lib/blog";
+import { normalizeBlogQuery, type BlogSearchParams } from "@/lib/blog";
+import { getBlogCategories, getBlogPage } from "@/services/blog";
 
 export default async function BlogPageContent({ searchParams }: { searchParams: BlogSearchParams }) {
   const params = await searchParams;
@@ -7,12 +8,16 @@ export default async function BlogPageContent({ searchParams }: { searchParams: 
     typeof params.search === "string" ? params.search : typeof params.s_query === "string" ? params.s_query : "",
     typeof params.categories === "string" ? params.categories : typeof params.category === "string" ? params.category : "0",
   );
-  const empty: BlogPage = { posts: [], total: 0, totalPages: 0, refreshedAt: 0 };
+  const [initialData, initialCategories, allPosts] = await Promise.all([
+    getBlogPage(1, query.search, query.category),
+    getBlogCategories(),
+    getBlogPage(),
+  ]);
   return <BlogIndex
-    initialData={empty}
-    initialCategories={[]}
-    recentPosts={[]}
-    allPostsTotal={null}
+    initialData={initialData}
+    initialCategories={initialCategories}
+    recentPosts={allPosts.posts.slice(0, 5)}
+    allPostsTotal={allPosts.total}
     initialQuery={query}
     initialError=""
     initialCategoriesError=""
